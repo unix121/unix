@@ -1,0 +1,160 @@
+# Import required libraries
+
+import pandas as pd
+
+from sklearn.cluster import KMeans
+
+from sklearn.preprocessing import StandardScaler
+
+from sklearn.metrics import silhouette_score
+
+import matplotlib.pyplot as plt
+
+import seaborn as sns
+
+
+# Creating dataset
+
+data = {
+
+    "Annual_Income": [
+        15, 18, 20, 22, 25,
+        60, 62, 65, 68, 70
+    ],
+
+    "Spending_Score": [
+        20, 25, 30, 28, 35,
+        70, 75, 80, 78, 85
+    ],
+
+    "Age": [
+        18, 20, 22, 24, 26,
+        40, 42, 44, 46, 48
+    ],
+
+    "Online_Purchases": [
+        2, 3, 4, 3, 5,
+        12, 13, 15, 14, 16
+    ]
+}
+
+# Convert dictionary into DataFrame
+
+df = pd.DataFrame(data)
+
+# Display dataset
+
+print("Dataset:\n")
+
+print(df)
+
+
+# Feature Scaling
+
+scaler = StandardScaler()
+
+scaled_data = scaler.fit_transform(df)
+
+
+# Finding WCSS for Elbow Method
+
+wcss = []
+
+for i in range(1, 11):
+
+    model = KMeans(
+        n_clusters=i,
+        random_state=42,
+        n_init=10
+    )
+
+    model.fit(scaled_data)
+
+    wcss.append(model.inertia_)
+
+
+# Plot Elbow Graph
+
+plt.figure(figsize=(6, 4))
+
+plt.plot(range(1, 11), wcss, marker="o")
+
+plt.xlabel("Number of Clusters")
+
+plt.ylabel("WCSS")
+
+plt.title("Elbow Method")
+
+plt.show()
+
+
+# Create K-Means model
+
+kmeans = KMeans(
+    n_clusters=2,
+    random_state=42,
+    n_init=10
+)
+
+
+# Train model and predict clusters
+
+clusters = kmeans.fit_predict(scaled_data)
+
+# Add cluster labels to dataset
+
+df["Cluster"] = clusters
+
+print("\nDataset with Cluster Labels:\n")
+
+print(df)
+
+
+# Calculate Silhouette Score
+
+score = silhouette_score(scaled_data, clusters)
+
+print("\nSilhouette Score :", score)
+
+
+# Visualize Clusters
+
+plt.figure(figsize=(7, 5))
+
+sns.scatterplot(
+    x=df["Annual_Income"],
+    y=df["Spending_Score"],
+    hue=df["Cluster"],
+    palette="viridis",
+    s=100
+)
+
+# Plot centroids
+
+centroids = scaler.inverse_transform(kmeans.cluster_centers_)
+
+plt.scatter(
+    centroids[:, 0],
+    centroids[:, 1],
+    color="red",
+    marker="X",
+    s=200,
+    label="Centroids"
+)
+
+plt.xlabel("Annual Income")
+
+plt.ylabel("Spending Score")
+
+plt.title("K-Means Clustering")
+
+plt.legend()
+
+plt.show()
+
+
+# Display Cluster Centers
+
+print("\nCluster Centers:\n")
+
+print(centroids)

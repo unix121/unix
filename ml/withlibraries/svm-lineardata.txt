@@ -1,0 +1,163 @@
+# Import required libraries
+
+import pandas as pd
+
+from sklearn.model_selection import train_test_split
+
+from sklearn.preprocessing import StandardScaler
+
+from sklearn.svm import SVC
+
+from sklearn.metrics import (
+    accuracy_score,
+    confusion_matrix,
+    classification_report
+)
+
+import matplotlib.pyplot as plt
+
+import seaborn as sns
+
+
+# Creating dataset
+
+data = {
+
+    "StudyHours": [1, 2, 3, 4, 5,
+                   6, 7, 8, 9, 10],
+
+    "Attendance": [50, 55, 60, 65, 70,
+                   75, 80, 85, 90, 95],
+
+    "InternalMarks": [30, 35, 40, 45, 50,
+                      55, 60, 65, 70, 75],
+
+    "AssignmentsCompleted": [0, 1, 1, 1, 1,
+                              1, 1, 1, 1, 1],
+
+    "Result": [0, 0, 0, 0, 0,
+               1, 1, 1, 1, 1]
+}
+
+# Convert dictionary into DataFrame
+
+df = pd.DataFrame(data)
+
+# Display dataset
+
+print("Dataset:\n")
+
+print(df)
+
+
+# Separate features and target variable
+
+X = df.drop("Result", axis=1)
+
+y = df["Result"]
+
+
+# Split dataset into training and testing data
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.2,
+    random_state=42
+)
+
+print("\nTraining Data Shape:", X_train.shape)
+
+print("Testing Data Shape :", X_test.shape)
+
+
+# Feature Scaling
+
+scaler = StandardScaler()
+
+X_train = scaler.fit_transform(X_train)
+
+X_test = scaler.transform(X_test)
+
+
+# Create Linear SVM model
+
+model = SVC(
+    kernel="linear"
+)
+
+
+# Train the model
+
+model.fit(X_train, y_train)
+
+print("\nModel trained successfully!")
+
+
+# Predict values
+
+y_pred = model.predict(X_test)
+
+print("\nPredicted Values:")
+
+print(y_pred)
+
+print("\nActual Values:")
+
+print(y_test.values)
+
+
+# Evaluate the model
+
+accuracy = accuracy_score(y_test, y_pred)
+
+cm = confusion_matrix(y_test, y_pred)
+
+report = classification_report(y_test, y_pred)
+
+print("\nAccuracy :", accuracy)
+
+print("\nConfusion Matrix:\n")
+
+print(cm)
+
+print("\nClassification Report:\n")
+
+print(report)
+
+
+# Plot confusion matrix
+
+plt.figure(figsize=(5, 4))
+
+sns.heatmap(
+    cm,
+    annot=True,
+    fmt="d",
+    cmap="Blues"
+)
+
+plt.xlabel("Predicted")
+
+plt.ylabel("Actual")
+
+plt.title("Confusion Matrix")
+
+plt.show()
+
+
+# Sample Prediction
+
+sample = [[6, 78, 58, 1]]
+
+sample = scaler.transform(sample)
+
+prediction = model.predict(sample)
+
+print("\nSample Prediction:")
+
+if prediction[0] == 1:
+    print("Student will Pass")
+
+else:
+    print("Student will Fail")
