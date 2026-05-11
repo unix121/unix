@@ -1,0 +1,166 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score,confusion_matrix
+from sklearn.preprocessing import StandardScaler
+
+data={
+    "StudyHours":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],
+    "Attendance":[45,50,52,55,60,63,68,72,75,80,85,88,90,93,95],
+    "AssignmentScore":[40,42,45,50,55,58,62,68,72,75,80,84,87,90,94],
+    "Pass":[0,0,0,0,0,0,1,1,1,1,1,1,1,1,1]
+}
+
+df=pd.DataFrame(data)
+
+print("Dataset:\n")
+print(df)
+
+X=df[["StudyHours","Attendance"]].values
+
+y=df["Pass"].values
+
+X_train,X_test,y_train,y_test=train_test_split(
+    X,
+    y,
+    test_size=0.2,
+    random_state=42
+)
+
+scaler=StandardScaler()
+
+X_train=scaler.fit_transform(X_train)
+
+X_test=scaler.transform(X_test)
+
+model=LogisticRegression()
+
+model.fit(X_train,y_train)
+
+print("\nTraining Completed!")
+
+predictions=model.predict(X_test)
+
+print("\nPredicted Values:\n")
+print(predictions)
+
+print("\nActual Values:\n")
+print(y_test)
+
+accuracy=accuracy_score(y_test,predictions)
+
+print("\nAccuracy :",accuracy)
+
+print("\nWeights:\n")
+print(model.coef_)
+
+print("\nBias:\n")
+print(model.intercept_)
+
+cm=confusion_matrix(y_test,predictions)
+
+print("\nConfusion Matrix:\n")
+print(cm)
+
+sample=np.array([[8,76]])
+
+sample=scaler.transform(sample)
+
+sample_prediction=model.predict(sample)
+
+sample_probability=model.predict_proba(sample)
+
+print("\nSample Prediction Probability:\n")
+print(sample_probability)
+
+if sample_prediction[0]==1:
+    print("Student Will Pass")
+else:
+    print("Student Will Fail")
+
+plt.figure(figsize=(8,6))
+
+for i in range(len(X_train)):
+
+    if y_train[i]==1:
+
+        plt.scatter(
+            X_train[i][0],
+            X_train[i][1],
+            color='green',
+            s=120,
+            marker='o',
+            label='Pass' if i==0 else ""
+        )
+
+    else:
+
+        plt.scatter(
+            X_train[i][0],
+            X_train[i][1],
+            color='red',
+            s=120,
+            marker='x',
+            label='Fail' if i==1 else ""
+        )
+
+x1=np.linspace(
+    min(X_train[:,0])-1,
+    max(X_train[:,0])+1,
+    100
+)
+
+x2=-(model.coef_[0][0]*x1+model.intercept_[0])/model.coef_[0][1]
+
+plt.plot(
+    x1,
+    x2,
+    color='blue',
+    linewidth=2,
+    label='Decision Boundary'
+)
+
+plt.xlabel("Study Hours")
+
+plt.ylabel("Attendance")
+
+plt.title("Logistic Regression")
+
+plt.legend()
+
+plt.grid(True)
+
+plt.show()
+
+plt.figure(figsize=(6,5))
+
+plt.imshow(cm,cmap='Blues')
+
+plt.title("Confusion Matrix")
+
+plt.colorbar()
+
+plt.xticks([0,1],["Fail","Pass"])
+
+plt.yticks([0,1],["Fail","Pass"])
+
+for i in range(2):
+
+    for j in range(2):
+
+        plt.text(
+            j,
+            i,
+            cm[i,j],
+            ha='center',
+            va='center',
+            color='black'
+        )
+
+plt.xlabel("Predicted")
+
+plt.ylabel("Actual")
+
+plt.show()
